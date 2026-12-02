@@ -46,9 +46,7 @@ public class FigureService {
 
         Specification<Figure> specification = null;
         if (type != null) {
-
             FigureHandler handler = getFigureHandler(type);
-
 
             specification = Specification.where(
                     FigureSpecification.bySpecificAttribute(filters, handler.entityClass())

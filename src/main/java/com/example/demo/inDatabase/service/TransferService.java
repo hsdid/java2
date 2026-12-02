@@ -1,24 +1,20 @@
 package com.example.demo.inDatabase.service;
 
 import com.example.demo.inDatabase.dto.TransferRequest;
+import com.example.demo.inDatabase.dto.TransferResponse;
 import com.example.demo.inDatabase.exception.AccountNotFoundException;
 import com.example.demo.inDatabase.model.Account;
 import com.example.demo.inDatabase.model.Transfer;
 import com.example.demo.inDatabase.repository.AccountRepository;
 import com.example.demo.inDatabase.repository.TransferRepository;
-import jakarta.annotation.PostConstruct;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @Service
 public class TransferService {
-    private static final Logger log = LoggerFactory.getLogger(TransferService.class);
-
     private final TransferRepository transferRepository;
     private final AccountRepository accountRepository;
 
@@ -66,15 +62,10 @@ public class TransferService {
         return transfer;
     }
 
+    public List<TransferResponse> getTransfers() {
+        List<Transfer> transfers = transferRepository.findAll();
 
-    @PostConstruct
-    public void loadData() {
-        UUID accountId1 = UUID.randomUUID();
-        UUID accountId2 = UUID.randomUUID();
-
-        accountRepository.saveAndFlush(new Account(accountId1, new BigDecimal("100")));
-        accountRepository.saveAndFlush(new Account(accountId2, new BigDecimal("100")));
-        log.info("AccountID=" + accountId1 + " AcccountID=" + accountId2);
-
+        return transfers.stream().map(TransferResponse::from).toList();
     }
+
 }

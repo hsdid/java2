@@ -1,35 +1,31 @@
 package com.example.demo.inDatabase.model;
 
 import com.example.demo.inMemory.exception.InsufficientFundsException;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
-
+@Getter
 @Entity
 @Table(name = "accounts")
 public class Account {
     @Id
     private UUID id;
+    @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal balance;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     public Account() {
     }
 
-    public Account(UUID id, BigDecimal balance) {
+    public Account(UUID id, BigDecimal balance, User user) {
         this.id = id;
         this.balance = balance;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public BigDecimal getBalance() {
-        return balance;
+        this.user = user;
     }
 
     public void addBalance(BigDecimal amount) {
