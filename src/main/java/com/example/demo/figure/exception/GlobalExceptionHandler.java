@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(value = {IncorrectParamsException.class, FigureTypeNotSupportedException.class, InvalidFigureException.class})
+    @ExceptionHandler(value = {IncorrectParamsException.class, FigureTypeNotSupportedException.class, InvalidFigureException.class, IllegalArgumentException.class})
     public ResponseEntity<ErrorResponse> handleException(Exception ex) {
         ErrorResponse errorResponse = new ErrorResponse();
         errorResponse.message = ex.getMessage();
