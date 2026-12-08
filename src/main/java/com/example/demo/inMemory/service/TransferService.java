@@ -27,16 +27,8 @@ public class TransferService {
         Account firstLockAccount = transfer.getFrom().getId().compareTo(transfer.getTo().getId()) < 0 ? transfer.getFrom() : transfer.getTo();
         Account secondLockAccount = firstLockAccount == transfer.getTo() ? transfer.getFrom() : transfer.getTo();
 
-        if (transfer == null) {
-            return;
-        }
-
         ReentrantLock firstLock = getLockForAccount(firstLockAccount.getId());
         ReentrantLock secondLock = getLockForAccount(secondLockAccount.getId());
-
-        if (transfer != null) {
-            return;
-        }
 
         firstLock.lock();
         secondLock.lock();
