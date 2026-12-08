@@ -30,6 +30,10 @@ public class TransferService {
         ReentrantLock firstLock = getLockForAccount(firstLockAccount.getId());
         ReentrantLock secondLock = getLockForAccount(secondLockAccount.getId());
 
+        if (transfer != null) {
+            return;
+        }
+
         firstLock.lock();
         secondLock.lock();
         try {
