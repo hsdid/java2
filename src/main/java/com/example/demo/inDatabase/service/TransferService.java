@@ -33,25 +33,18 @@ public class TransferService {
             throw new IllegalArgumentException("Cannot transfer to same account");
         }
 
+        boolean fromFirst = request.fromAccountId().compareTo(request.toAccountId()) < 0;
 
-        Account fromAccount;
-        Account toAccount;
+        Account first = accountRepository.findAccountPessimisticLock(fromFirst ? request.fromAccountId() : request.toAccountId()).orElseThrow(
+                () -> new AccountNotFoundException("Account not found")
+        );
+        Account second = accountRepository.findAccountPessimisticLock(fromFirst ? request.toAccountId() : request.fromAccountId()).orElseThrow(
+                () -> new AccountNotFoundException("Account not found")
+        );
 
-        if (request.toAccountId().compareTo(request.fromAccountId()) < 0) {
-            toAccount = accountRepository.findAccountPessimisticLock(request.toAccountId()).orElseThrow(
-                    () -> new AccountNotFoundException("Account not found")
-            );
-            fromAccount = accountRepository.findAccountPessimisticLock(request.fromAccountId()).orElseThrow(
-                    () -> new AccountNotFoundException("Account not found")
-            );
-        } else {
-            fromAccount = accountRepository.findAccountPessimisticLock(request.fromAccountId()).orElseThrow(
-                    () -> new AccountNotFoundException("Account not found")
-            );
-            toAccount = accountRepository.findAccountPessimisticLock(request.toAccountId()).orElseThrow(
-                    () -> new AccountNotFoundException("Account not found")
-            );
-        }
+        Account fromAccount = fromFirst ? first : second;
+        Account toAccount = fromFirst ? second : first;
+
 
         Transfer transfer = new Transfer(UUID.randomUUID(), fromAccount.getId(), toAccount.getId(), request.amount());
         transferRepository.save(transfer);
